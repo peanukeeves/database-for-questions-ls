@@ -225,7 +225,7 @@ async function fillDetail(r, body) {
   const note = (orig && orig.toUpperCase() !== S.ministryName[r.m].toUpperCase()) ? `Ministry label in the record: ${orig}.` : '';
   const copy = el('button', { type: 'button', class: 'ghost' }, 'Copy link to this question');
   copy.addEventListener('click', async () => { const p = new URLSearchParams(S.house === 'ls' ? { ministry: r.m, ref: refOf(r) } : { house: S.house, ministry: r.m, ref: refOf(r) }); try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + p); copy.textContent = 'Link copied'; setTimeout(() => copy.textContent = 'Copy link to this question', 1600); } catch (_) { copy.textContent = 'Copy failed'; } });
-  kids.push(el('div', { class: 'tools' }, pdf ? el('a', { href: pdf, target: '_blank', rel: 'noopener' }, 'Official PDF on sansad.in') : (r.h === 'RS' ? el('span', { class: 'sub', text: 'Source: Rajya Sabha Secretariat' }) : null), copy, note ? el('span', { class: 'sub', text: note }) : null));
+  kids.push(el('div', { class: 'tools' }, pdf ? el('a', { href: pdf, target: '_blank', rel: 'noopener' }, 'Official PDF on sansad.in') : (r.h === 'RS' ? el('span', { class: 'sub', text: 'Source: Rajya Sabha question records (Hugging Face dataset anudit/rajyasabha-qa)' }) : null), copy, note ? el('span', { class: 'sub', text: note }) : null));
   body.replaceChildren(...kids);
 }
 function render() {
