@@ -123,18 +123,28 @@ async function run(resetPage = true) {
   const landing = !hasFilter(s);
   $('landing').hidden = !landing;
   if (landing) { $('summary').hidden = true; $('results').replaceChildren(); $('pager').replaceChildren(); $('status').replaceChildren(el('span', {}, 'Pick a ministry, a scheme, or type a search to begin.')); S.shown = []; writeHash(); return; }
-  const slugs = s.ministry ? [s.ministry] : S.meta.ministries.map(m => m.slug);
-  await ensureLoaded(slugs);
-  if (id !== runId) return;
-  fillParties();
+  const sch = s.scheme === '' ? null : +s.scheme;
+  const slugs = s.ministry ? [s.ministry] : S.meta.ministries.filter(m => sch === null || (m.tagids || []).includes(sch)).map(m => m.slug);
   S.toks = s.q.toLowerCase().split(/\s+/).filter(Boolean);
   let ref = null; if (S.ref) { const [l, ss, t, n] = S.ref.split('-').map(Number); ref = { l, ss, t, n }; }
-  const sch = s.scheme === '' ? null : +s.scheme;
-  const out = slugs.flatMap(x => S.loaded[x] || []).filter(r =>
+  const compute = () => slugs.flatMap(x => S.loaded[x] || []).filter(r =>
     (!ref || (r.lok === ref.l && r.sess === ref.ss && r.type === ref.t && r.qno === ref.n)) &&
     (!s.lok || r.lok === +s.lok) && (!s.year || String(r.date).startsWith(s.year)) && (!s.type || r.type === +s.type) &&
     (!s.party || r.party === s.party) && (sch === null || r.tags.includes(sch)) && S.toks.every(t => r.s.includes(t)));
-  out.sort((a, b) => s.sort === 'old' ? a.date - b.date || a.qno - b.qno : b.date - a.date || a.qno - b.qno);
+  const sortRows = out => out.sort((a, b) => s.sort === 'old' ? a.date - b.date || a.qno - b.qno : b.date - a.date || a.qno - b.qno);
+  const todo = slugs.filter(x => !S.loaded[x]);
+  if (todo.length > 6) {   // many ministries to fetch: show results as they arrive
+    let done = 0; const st = $('status');
+    for (let i = 0; i < todo.length; i += 6) {
+      await Promise.all(todo.slice(i, i + 6).map(async x => { await loadMinistry(x); done++; }));
+      if (id !== runId) return;
+      S.shown = sortRows(compute()); if (resetPage) S.page = 0; render(); st.replaceChildren(el('b', { text: fmt(S.shown.length) }), ` found so far · searched ${done} of ${todo.length} ministries…`);
+    }
+  } else await ensureLoaded(slugs);
+  if (id !== runId) return;
+  fillParties();
+  const out = compute();
+  sortRows(out);
   S.shown = out; if (resetPage) S.page = 0;
   render(); writeHash();
   if (ref && out.length === 1) { const b = document.querySelector('#results .card > button'); if (b) b.click(); }
