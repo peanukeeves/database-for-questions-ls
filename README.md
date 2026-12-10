@@ -11,3 +11,5 @@ Searchable repository of every Lok Sabha question and answer in the project's qu
 - Hash links (`#ministry=...&scheme=...&q=...`) reproduce a filtered view; add `&open=1` to open the first result.
 
 - Friendlier UI (10 Dec 2026): landing page with ministry tiles, popular schemes and example searches; active-filter chips; search-term highlighting; CSV download of the current list; per-question links (`#ministry=...&ref=<lok>-<session>-<type>-<qno>`); collapsible filters on phones.
+
+- Hosting (10 Dec 2026): Cloudflare Pages, project `parliament-questions`, https://parliament-questions.pages.dev (no bandwidth cap, global CDN, cache rules in `_headers`). Deploy with `../code/deploy_site.sh` (direct upload; run it from `Lok_Sabha_Questions/`). The GitHub repo `pzaware19/parliament-questions` holds the source and its GitHub Pages copy is a backup.
