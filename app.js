@@ -2,7 +2,10 @@
 (() => {
 const $ = id => document.getElementById(id);
 const PAGE = 50, CH = 200;
-const S = { meta: null, loaded: {}, schemeName: {}, ministryName: {}, shown: [], page: 0, qcache: {}, ref: '', toks: [] };
+const HOUSES = { ls: { name: 'Lok Sabha', base: 'data' }, rs: { name: 'Rajya Sabha', base: 'data/rs' } };
+for (const h of Object.values(HOUSES)) Object.assign(h, { meta: null, loaded: {}, qcache: {}, ministryName: {} });
+const S = { house: 'ls', schemeName: {}, shown: [], page: 0, ref: '', toks: [],
+  get H() { return HOUSES[this.house]; }, get meta() { return this.H.meta; }, get loaded() { return this.H.loaded; }, get qcache() { return this.H.qcache; }, get ministryName() { return this.H.ministryName; } };
 const FIELDS = ['q', 'ministry', 'scheme', 'lok', 'year', 'type', 'party', 'sort'];
 const LABEL = { ministry: 'Ministry', scheme: 'Scheme', lok: 'Lok Sabha', year: 'Year', type: 'Type', party: 'Party' };
 
@@ -38,7 +41,7 @@ async function getJSON(url) {
 /* ---------- loading ---------- */
 async function loadMinistry(slug) {
   if (S.loaded[slug]) return;
-  const rows = await getJSON(`data/idx/${slug}.json.gz`);
+  const rows = await getJSON(`${S.H.base}/idx/${slug}.json.gz`);
   S.loaded[slug] = rows.map((r, p) => {
     const o = { h: r[0], lok: r[1], sess: r[2], type: r[3], date: r[4], subject: r[5], asker: r[6], party: r[7], tags: r[8], qno: r[9], prev: r[10], kw: r[11] || '', m: slug, p };
     o.s = (o.subject + ' ' + o.asker + ' ' + o.party + ' ' + o.prev + ' ' + o.kw + ' ' + o.tags.map(t => S.schemeName[t]).join(' ') + ' ' + S.ministryName[slug]).toLowerCase();
@@ -60,9 +63,10 @@ function writeHash() {
   const s = readControls(), p = new URLSearchParams();
   for (const f of FIELDS) if (s[f] && !(f === 'sort' && s[f] === 'new')) p.set(f, s[f]);
   if (S.ref) p.set('ref', S.ref);
+  if (S.house !== 'ls') p.set('house', S.house);
   history.replaceState(null, '', p.toString() ? '#' + p.toString() : location.pathname + location.search);
 }
-function applyHash() { const p = new URLSearchParams(location.hash.slice(1)); for (const f of FIELDS) if (p.has(f)) $(f).value = p.get(f); S.ref = p.get('ref') || ''; }
+function applyHash() { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('house') && HOUSES[p.get('house')]) S.house = p.get('house'); for (const f of FIELDS) if (p.has(f)) $(f).value = p.get(f); S.ref = p.get('ref') || ''; }
 const hasFilter = s => FIELDS.some(f => f !== 'sort' && s[f]) || S.ref;
 
 /* ---------- controls ---------- */
@@ -112,17 +116,18 @@ const SECTORS = [
 ];
 function renderLanding() {
   const M = S.meta, yrs = M.ministries.flatMap(m => [m.first, m.last]);
-  $('stats').textContent = `${fmt(M.total)} questions to ${M.ministries.length} ministries, from ${MON[+String(Math.min(...yrs)).slice(4, 6) - 1]} ${String(Math.min(...yrs)).slice(0, 4)} to ${MON[+String(Math.max(...yrs)).slice(4, 6) - 1]} ${String(Math.max(...yrs)).slice(0, 4)}, each with the minister's answer. ${M.schemes.filter(s => s.count >= 5).length} schemes and issues are tagged so you can follow them across ministries.`;
+  $('stats').textContent = `${HOUSES[S.house].name}: ${fmt(M.total)} questions to ${M.ministries.length} ministries, from ${MON[+String(Math.min(...yrs)).slice(4, 6) - 1]} ${String(Math.min(...yrs)).slice(0, 4)} to ${MON[+String(Math.max(...yrs)).slice(4, 6) - 1]} ${String(Math.max(...yrs)).slice(0, 4)}, each with the minister's answer. ${M.schemes.filter(s => s.count >= 5).length} schemes and issues are tagged so you can follow them across ministries.`;
+  const wt = M.withtext, note = $('housenote'); note.textContent = (wt && wt < 0.95 * M.total) ? `About ${Math.round(100 * (1 - wt / M.total))}% of these ${fmt(M.total)} questions (mostly from 2012 to 2020) have no question or answer text in the source data. They are still listed with their subject, asker, ministry and date, so you can find and count them, but there is nothing to read inside. Party is shown only where the asker could be matched to a member list (Rajya Sabha members elected from 2014).` : ''; note.hidden = !note.textContent;
   const ex = ['PMAY Maharashtra', 'farmer suicides', 'unemployment', 'metro Pune', 'Ayushman Bharat Kerala', 'rural roads Bihar'], tr = $('try');
   tr.replaceChildren('Try: ', ...ex.flatMap((t, i) => [el('button', { type: 'button', onclick: () => { $('q').value = t; S.ref = ''; run(); } }, t), i < ex.length - 1 ? ', ' : '']));
   const pop = [...M.schemes].sort((a, b) => b.count - a.count).filter(s => s.count >= 100).slice(0, 45);
   $('popular').replaceChildren(...pop.map(s => el('li', {}, el('button', { type: 'button', onclick: () => { $('scheme').value = String(s.id); S.ref = ''; run(); window.scrollTo({ top: 0 }); } }, el('span', { text: s.name }), el('span', { class: 'n', text: fmt(s.count) })))));
   const bySlug = Object.fromEntries(M.ministries.map(m => [m.slug, m])), used = new Set(SECTORS.flatMap(s => s[2])), rest = M.ministries.filter(m => !used.has(m.slug)).map(m => m.slug);
-  $('sectors').replaceChildren(...SECTORS.map(([name, , slugs]) => {
-    const ms = slugs.concat(name.startsWith('Security') ? rest : []).map(s => bySlug[s]).filter(Boolean).sort((x, y) => y.count - x.count);
+  $('sectors').replaceChildren(...[...SECTORS, ['Earlier and other ministries', '', rest]].map(([name, , slugs]) => {
+    const ms = slugs.map(s => bySlug[s]).filter(Boolean).sort((x, y) => y.count - x.count); if (!ms.length) return null;
     return el('section', { class: 'sector' }, el('h3', { text: name }), el('ul', { class: 'toc' }, ms.map(m => el('li', {}, el('button', { type: 'button', onclick: () => { $('ministry').value = m.slug; fillSchemes(); S.ref = ''; run(); window.scrollTo({ top: 0 }); } },
       el('span', { class: 'name', text: m.name }), el('span', { class: 'dots' }), el('span', { class: 'n', text: fmt(m.count) }))))));
-  }));
+  }).filter(Boolean));
 }
 
 /* ---------- filtering ---------- */
@@ -195,7 +200,7 @@ const refOf = r => `${r.lok}-${r.sess}-${r.type}-${r.qno}`;
 function card(r) {
   const body = el('div', { class: 'detail', hidden: '' }), toks = S.toks;
   const head = el('button', { type: 'button', 'aria-expanded': 'false' },
-    el('div', { class: 'kickerline' }, el('span', { class: r.type ? '' : 'st', text: r.type ? 'Unstarred' : 'Starred' }), ` question ${r.qno} · Lok Sabha ${r.lok}, session ${r.sess} · ${fmtDate(r.date)}`),
+    el('div', { class: 'kickerline' }, el('span', { class: r.type ? '' : 'st', text: r.type ? 'Unstarred' : 'Starred' }), ` question ${r.qno} · ${r.h === 'RS' ? 'Rajya Sabha' : 'Lok Sabha ' + r.lok}, session ${r.sess} · ${fmtDate(r.date)}`),
     el('h3', {}, hl(r.subject, toks)),
     el('div', { class: 'sub' }, `${S.ministryName[r.m]} · asked by `, hl(r.asker || 'asker not listed', toks), r.party ? ` (${r.party})` : ''),
     r.prev ? el('div', { class: 'prev' }, hl(r.prev + (r.prev.length >= 120 ? '…' : ''), toks)) : null,
@@ -209,18 +214,18 @@ function card(r) {
 }
 async function fillDetail(r, body) {
   const k = Math.floor(r.p / CH), key = `${r.m}-${k}`;
-  if (!S.qcache[key]) S.qcache[key] = await getJSON(`data/q/${key}.json.gz`);
+  if (!S.qcache[key]) S.qcache[key] = await getJSON(`${S.H.base}/q/${key}.json.gz`);
   const [q, by, a, pdf, orig] = S.qcache[key][r.p - k * CH];
   const kids = [el('h4', { text: 'Question' })];
   if (q) q.split('\n').forEach(l => kids.push(el('p', {}, hl(l, S.toks))));
-  else kids.push(el('p', { class: 'note', text: 'Question text is not available in the dataset (garbled font or annexure only). Open the official PDF.' }));
+  else kids.push(el('p', { class: 'note', text: r.h === 'RS' ? 'The text of this question is not in the dataset (the source has no English text for about 3 in 10 Rajya Sabha questions). The subject, asker, ministry and date above are from the record.' : 'Question text is not available in the dataset (garbled font or annexure only). Open the official PDF.' }));
   kids.push(el('h4', { text: 'Answer' + (by ? ' · ' + by : '') }));
-  if (a) { const box = el('div', { class: 'ans' }); a.split('\n').forEach(l => box.append(el('p', { class: l.startsWith('[') ? 'note' : '' }, l.startsWith('[') ? l : hl(l, S.toks)))); kids.push(box); }
-  else kids.push(el('p', { class: 'note', text: 'Answer text is not available in the dataset. Open the official PDF.' }));
+  if (a) { const box = el('div', { class: 'ans' }); a.split('\n').map(l => l.replace(/(?:\s*\*+)+\s*$/, '')).filter(Boolean).forEach(l => box.append(el('p', { class: l.startsWith('[') ? 'note' : '' }, l.startsWith('[') ? l : hl(l, S.toks)))); kids.push(box); }
+  else kids.push(el('p', { class: 'note', text: r.h === 'RS' ? 'The answer text is not available in the dataset.' : 'Answer text is not available in the dataset. Open the official PDF.' }));
   const note = (orig && orig.toUpperCase() !== S.ministryName[r.m].toUpperCase()) ? `Ministry label in the record: ${orig}.` : '';
   const copy = el('button', { type: 'button', class: 'ghost' }, 'Copy link to this question');
-  copy.addEventListener('click', async () => { const p = new URLSearchParams({ ministry: r.m, ref: refOf(r) }); try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + p); copy.textContent = 'Link copied'; setTimeout(() => copy.textContent = 'Copy link to this question', 1600); } catch (_) { copy.textContent = 'Copy failed'; } });
-  kids.push(el('div', { class: 'tools' }, pdf ? el('a', { href: pdf, target: '_blank', rel: 'noopener' }, 'Official PDF on sansad.in') : null, copy, note ? el('span', { class: 'sub', text: note }) : null));
+  copy.addEventListener('click', async () => { const p = new URLSearchParams(S.house === 'ls' ? { ministry: r.m, ref: refOf(r) } : { house: S.house, ministry: r.m, ref: refOf(r) }); try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + p); copy.textContent = 'Link copied'; setTimeout(() => copy.textContent = 'Copy link to this question', 1600); } catch (_) { copy.textContent = 'Copy failed'; } });
+  kids.push(el('div', { class: 'tools' }, pdf ? el('a', { href: pdf, target: '_blank', rel: 'noopener' }, 'Official PDF on sansad.in') : (r.h === 'RS' ? el('span', { class: 'sub', text: 'Source: Rajya Sabha Secretariat' }) : null), copy, note ? el('span', { class: 'sub', text: note }) : null));
   body.replaceChildren(...kids);
 }
 function render() {
@@ -241,18 +246,33 @@ function render() {
 function downloadCSV() {
   if (!S.shown.length) return;
   const q = v => '"' + String(v).replace(/"/g, '""') + '"', base = location.origin + location.pathname;
-  const lines = [['Ministry', 'Lok Sabha', 'Session', 'Type', 'Question no', 'Date', 'Subject', 'Asker(s)', 'Party', 'Schemes and topics', 'Link'].map(q).join(',')];
-  for (const r of S.shown) lines.push([S.ministryName[r.m], r.lok, r.sess, r.type ? 'Unstarred' : 'Starred', r.qno, `${String(r.date).slice(0, 4)}-${String(r.date).slice(4, 6)}-${String(r.date).slice(6)}`, r.subject, r.asker, r.party, r.tags.map(t => S.schemeName[t]).join('; '), `${base}#${new URLSearchParams({ ministry: r.m, ref: refOf(r) })}`].map(q).join(','));
-  const a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })), download: 'parliament-questions.csv' }); document.body.append(a); a.click(); a.remove();
+  const lines = [['House', 'Ministry', 'Lok Sabha', 'Session', 'Type', 'Question no', 'Date', 'Subject', 'Asker(s)', 'Party', 'Schemes and topics', 'Link'].map(q).join(',')];
+  for (const r of S.shown) lines.push([HOUSES[S.house].name, S.ministryName[r.m], r.lok || '', r.sess, r.type ? 'Unstarred' : 'Starred', r.qno, `${String(r.date).slice(0, 4)}-${String(r.date).slice(4, 6)}-${String(r.date).slice(6)}`, r.subject, r.asker, r.party, r.tags.map(t => S.schemeName[t]).join('; '), `${base}#${new URLSearchParams(S.house === 'ls' ? { ministry: r.m, ref: refOf(r) } : { house: S.house, ministry: r.m, ref: refOf(r) })}`].map(q).join(','));
+  const a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })), download: `${S.house === 'ls' ? 'lok-sabha' : 'rajya-sabha'}-questions.csv` }); document.body.append(a); a.click(); a.remove();
 }
 function resetAll() { for (const f of FIELDS) $(f).value = f === 'sort' ? 'new' : ''; S.ref = ''; fillSchemes(); run(); window.scrollTo({ top: 0 }); }
 
 /* ---------- init ---------- */
+function chrome() {   // house-specific page text and controls
+  const M = S.meta, yrs = M.ministries.flatMap(m => [m.first, m.last]), f = Math.min(...yrs), l = Math.max(...yrs);
+  const when = `${MON[+String(f).slice(4, 6) - 1]} ${String(f).slice(0, 4)} to ${MON[+String(l).slice(4, 6) - 1]} ${String(l).slice(0, 4)}`;
+  $('dateline-l').textContent = S.house === 'ls' ? `Lok Sabha · 16th to 18th · ${when}` : `Rajya Sabha · ${when}`;
+  $('lok').closest('label').hidden = S.house === 'rs';
+  for (const h of Object.keys(HOUSES)) $('hs-' + h).setAttribute('aria-selected', String(h === S.house));
+  document.title = `${S.H.name} questions · Parliament Questions Repository`;
+}
+function setHouse(h, keepHash) {
+  S.house = h; S.ref = '';
+  for (const f of FIELDS) if (f !== 'q') $(f).value = f === 'sort' ? 'new' : '';
+  fillMinistries(); fillYears(); fillSchemes(); fillParties(); renderLanding(); chrome(); run(); window.scrollTo({ top: 0 });
+}
 async function init() {
-  S.meta = await getJSON('data/meta.json');
-  for (const s of S.meta.schemes) S.schemeName[s.id] = s.name;
-  for (const m of S.meta.ministries) S.ministryName[m.slug] = m.name;
-  fillMinistries(); fillYears(); fillParties(); applyHash(); fillSchemes(); applyHash(); renderLanding();
+  const [ls, rs] = await Promise.all([getJSON('data/meta.json'), getJSON('data/rs/meta.json').catch(() => null)]);
+  HOUSES.ls.meta = ls; if (rs) HOUSES.rs.meta = rs; else { delete HOUSES.rs; $('hs-rs').hidden = true; }
+  for (const s of ls.schemes) S.schemeName[s.id] = s.name;
+  for (const h of Object.values(HOUSES)) for (const m of h.meta.ministries) h.ministryName[m.slug] = m.name;
+  for (const [k, h] of Object.entries(HOUSES)) { const b = $('hs-' + k); b.replaceChildren(el('b', { text: h.name }), el('span', { text: `${fmt(h.meta.total)} questions` })); b.addEventListener('click', () => { if (S.house !== k) setHouse(k); }); }
+  applyHash(); fillMinistries(); fillYears(); fillParties(); applyHash(); fillSchemes(); applyHash(); renderLanding(); chrome();
   const mq = window.matchMedia('(max-width: 760px)'), fl = $('filters');
   const sync = () => { fl.open = !mq.matches; }; sync(); mq.addEventListener('change', sync);
   $('searchform').addEventListener('submit', e => { e.preventDefault(); S.ref = ''; run(); });

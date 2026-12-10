@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parliament Questions Repository</title>
-<meta name="description" content="Every question put to the government in the Lok Sabha since 2015, with the minister's answer. Searchable by ministry, scheme, party and year. By Piyush Zaware.">
+<meta name="description" content="Questions put to the government in the Lok Sabha (2015 to 2026) and the Rajya Sabha (1995 to 2025), with the minister's answer. Searchable by ministry, scheme, party and year. By Piyush Zaware.">
 <meta name="author" content="Piyush Zaware">
 <meta name="theme-color" content="#1f4d36">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231f4d36'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='bold' text-anchor='middle' fill='%23f7f5ef'%3EQ%3C/text%3E%3C/svg%3E">
@@ -16,12 +16,16 @@
 <header class="mast">
   <div class="wrap">
     <div class="dateline">
-      <span>Lok Sabha &middot; 16th to 18th &middot; July 2015 to April 2026</span>
+      <span id="dateline-l">Lok Sabha</span>
       <span class="author-top">By <b>Piyush Zaware</b></span>
     </div>
     <h1>Parliament Questions Repository</h1>
-    <p class="tagline">Every question put to the government in the Lok Sabha since 2015, with the minister's answer.</p>
+    <p class="tagline">Every question put to the government in the Lok Sabha and the Rajya Sabha, with the minister's answer.</p>
     <p class="byline">A project by <b>Piyush Zaware</b></p>
+    <div class="housetabs" role="tablist" aria-label="Choose a House of Parliament">
+      <button id="hs-ls" type="button" role="tab" aria-selected="true"></button>
+      <button id="hs-rs" type="button" role="tab" aria-selected="false"></button>
+    </div>
     <form id="searchform" class="searchbox" role="search">
       <label class="sr" for="q">Search questions</label>
       <input id="q" type="search" placeholder="Search, for example: PMAY Maharashtra, unemployment, metro Pune" autocomplete="off">
@@ -58,6 +62,7 @@
 
   <section id="landing">
     <p class="intro" id="stats"></p>
+    <p class="housenote" id="housenote" hidden></p>
 
     <h2>Questions on a scheme or issue</h2>
     <ul class="cols" id="popular"></ul>
@@ -88,8 +93,8 @@
   <div class="wrap">
     <p class="made">Built and maintained by <b>Piyush Zaware</b>.</p>
     <p>Found a mistake or a question that is missing? <a href="https://github.com/pzaware19/parliament-questions/issues" target="_blank" rel="noopener">Tell me on GitHub</a>.</p>
-    <p><b>Source and limits.</b> Questions and answers are from the Lok Sabha Secretariat (sansad.in), 16th Lok Sabha (from July 2015) to the 18th (to April 2026). This is an independent archive, not an official Government of India or Parliament website. The text is extracted automatically from the Secretariat's PDFs, so spelling and scanning errors from the originals remain. Data tables and annexures are replaced by a note (open the linked PDF for them), and answers longer than 1,200 words are cut. Check any figure against the official PDF before you quote it.</p>
-    <p>Ministries are grouped under their current name: questions to Human Resource Development appear under Education, and Urban Development under Housing and Urban Affairs. The original label is shown on each question. Scheme tags come from a keyword list and mark a question that mentions the scheme, so a question can carry more than one tag and a few may be missed. Party comes from matching the asker's name to member lists; where no match was found it is left blank. Rajya Sabha questions are not included yet.</p>
+    <p><b>Source and limits.</b> Lok Sabha questions and answers are from the Lok Sabha Secretariat (sansad.in), 16th Lok Sabha (from July 2015) to the 18th (to April 2026). Rajya Sabha questions are from the Rajya Sabha Secretariat's records, July 1995 to April 2025. This is an independent archive, not an official Government of India or Parliament website. The text is extracted automatically from the Secretariat's PDFs, so spelling and scanning errors from the originals remain. Data tables and annexures are replaced by a note (open the linked PDF for them), and answers longer than 1,200 words are cut. Check any figure against the official PDF before you quote it.</p>
+    <p>Ministries are grouped under their current name: questions to Human Resource Development appear under Education, and Urban Development under Housing and Urban Affairs. The original label is shown on each question. Scheme tags come from a keyword list and mark a question that mentions the scheme, so a question can carry more than one tag and a few may be missed. Party comes from matching the asker's name to member lists; where no match was found it is left blank. Rajya Sabha ministry names are grouped the same way; earlier ministries with no clear successor (for example Surface Transport) stay as their own entries.</p>
   </div>
 </footer>
 <script src="app.js"></script>

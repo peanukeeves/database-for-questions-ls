@@ -124,3 +124,13 @@ mark{background:var(--mark);color:inherit;padding:0 1px}
 [hidden]{display:none!important}
 @media (max-width:860px){.summary{grid-template-columns:1fr;gap:18px}}
 @media (max-width:760px){.dateline{font-size:12px}.tagline{font-size:18px}.actions{width:100%}.field{flex:1 1 45%}.field.wide{flex:1 1 100%}.searchbox button{padding:0 16px}h2{font-size:21px}}
+
+.housetabs{display:flex;gap:0;margin:0 0 16px;max-width:680px;border:2px solid var(--ink)}
+.housetabs button{all:unset;flex:1;cursor:pointer;padding:9px 16px;text-align:center;background:var(--card)}
+.housetabs button+button{border-left:2px solid var(--ink)}
+.housetabs button b{display:block;font:700 17px var(--serif)}
+.housetabs button span{font-size:12.5px;color:var(--mute)}
+.housetabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.housetabs button[aria-selected=true] span{color:var(--paper);opacity:.8}
+.housetabs button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.housenote{max-width:46em;font-size:14.5px;color:var(--mute);border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:14px 0 0}
