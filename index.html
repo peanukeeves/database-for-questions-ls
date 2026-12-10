@@ -4,30 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parliament Questions Repository</title>
-<meta name="description" content="Search every Lok Sabha question and answer by ministry, scheme, party and year.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23123c28'/%3E%3Cg fill='%23f6f1e5'%3E%3Ccircle cx='14' cy='44' r='3'/%3E%3Ccircle cx='20' cy='32' r='3'/%3E%3Ccircle cx='32' cy='24' r='3'/%3E%3Ccircle cx='44' cy='32' r='3'/%3E%3Ccircle cx='50' cy='44' r='3'/%3E%3C/g%3E%3Cg fill='%23d4a843'%3E%3Ccircle cx='24' cy='44' r='3'/%3E%3Ccircle cx='32' cy='36' r='3'/%3E%3Ccircle cx='40' cy='44' r='3'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="theme-color" content="#123c28">
+<meta name="description" content="Every question put to the government in the Lok Sabha since 2015, with the minister's answer. Searchable by ministry, scheme, party and year. By Piyush Zaware.">
+<meta name="author" content="Piyush Zaware">
+<meta name="theme-color" content="#1f4d36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231f4d36'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='bold' text-anchor='middle' fill='%23f7f5ef'%3EQ%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#results">Skip to results</a>
-<div class="strip"><div class="wrap">Independent archive of Lok Sabha questions and answers. Not an official Government of India or Parliament website.</div></div>
-<header class="hero">
-  <div class="wrap hero-in">
-    <div class="hero-text">
-      <p class="kicker">Lok Sabha question archive &middot; 2015 to 2026</p>
-      <h1>Parliament Questions Repository</h1>
-      <p class="lede">Every question an MP asked in the Lok Sabha, and the government's written answer, searchable by ministry, scheme, party and year.</p>
-      <form id="searchform" class="searchbox" role="search">
-        <label class="sr" for="q">Search questions</label>
-        <input id="q" type="search" placeholder="Search, e.g. PMAY Maharashtra, unemployment, metro Pune" autocomplete="off">
-        <button type="submit">Search</button>
-      </form>
-      <p class="byline">By Piyush Zaware</p>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="dateline">
+      <span>Lok Sabha &middot; 16th to 18th &middot; July 2015 to April 2026</span>
+      <span class="author-top">By <b>Piyush Zaware</b></span>
     </div>
-    <div class="hemi" id="hemi" aria-hidden="true"></div>
+    <h1>Parliament Questions Repository</h1>
+    <p class="tagline">Every question put to the government in the Lok Sabha since 2015, with the minister's answer.</p>
+    <p class="byline">A project by <b>Piyush Zaware</b></p>
+    <form id="searchform" class="searchbox" role="search">
+      <label class="sr" for="q">Search questions</label>
+      <input id="q" type="search" placeholder="Search, for example: PMAY Maharashtra, unemployment, metro Pune" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <p class="try" id="try"></p>
   </div>
-  <div class="gold-rule"></div>
 </header>
 
 <main class="wrap">
@@ -56,29 +57,25 @@
   </section>
 
   <section id="landing">
-    <div class="stats" id="stats"></div>
-    <h2 class="sec">Try a search</h2>
-    <div class="chips big" id="examples"></div>
-    <h2 class="sec">Browse by scheme</h2>
-    <div class="chips big" id="popular"></div>
-    <h2 class="sec">Browse by ministry</h2>
+    <p class="intro" id="stats"></p>
+
+    <h2>Questions on a scheme or issue</h2>
+    <ul class="cols" id="popular"></ul>
+
+    <h2>Questions to a ministry</h2>
     <div id="sectors"></div>
-    <details class="help">
-      <summary>How this works</summary>
-      <ul>
-        <li><b>Questions</b> are the ones MPs put to the government in the Lok Sabha. Each one gets an answer from the minister, shown here when you open a question.</li>
-        <li><b>Starred</b> questions are answered orally in the House (with follow-ups); <b>unstarred</b> ones get a written answer.</li>
-        <li><b>Ministry</b>: pick one to see its questions, then narrow by scheme, year or party. Renamed ministries are grouped under their current name.</li>
-        <li><b>Scheme or topic</b>: questions that mention a major scheme, law or issue. Click a scheme tag on any question to see all questions on it.</li>
-        <li><b>Search</b> looks at the subject, the asker, the party, scheme tags and the opening and key names of each question. It does not search inside answers.</li>
-        <li><b>Share</b>: "Copy link" saves your filters in the web address. Each opened question also has its own link.</li>
-      </ul>
-    </details>
+
+    <h2>About this archive</h2>
+    <div class="about">
+      <p>Parliamentary questions are one of the few places where a minister has to answer in writing, on the record. The questions and answers are public, but they sit in tens of thousands of separate PDFs on the Lok Sabha website. This puts them in one place you can search.</p>
+      <p><b>Starred</b> questions are answered orally in the House, with follow-ups. <b>Unstarred</b> questions get a written answer. Both are included. Pick a ministry, narrow by scheme, year or party, and open any question to read the reply. Click a scheme tag on a question to see every question on that scheme.</p>
+      <p>Search looks at the subject, the asker, the party, the scheme tags and the opening and key names of each question. It does not search inside answers.</p>
+    </div>
   </section>
 
   <section id="summary" class="summary" hidden>
     <figure><figcaption>Questions by year</figcaption><div id="chart-year"></div></figure>
-    <figure><figcaption>Questions by party of asker</figcaption><div id="chart-party"></div></figure>
+    <figure><figcaption>By party of the asker</figcaption><div id="chart-party"></div></figure>
     <figure><figcaption>Most frequent askers</figcaption><ol id="askers"></ol></figure>
   </section>
 
@@ -89,9 +86,10 @@
 
 <footer class="foot">
   <div class="wrap">
-    <p><strong>About this data.</strong> Questions and answers are from the Lok Sabha Secretariat (sansad.in), 16th Lok Sabha (from July 2015) to the 18th (to April 2026). This is an independent, unofficial repository: text is extracted automatically from the Secretariat's PDFs, so spelling and scanning errors from the originals remain, and data tables and annexures are replaced by a note (open the linked PDF for them). Answers longer than 1,200 words are cut. Always check a figure against the official PDF before quoting it.</p>
-    <p>Ministries are grouped under their current name (for example, questions to Human Resource Development appear under Education, and Urban Development under Housing and Urban Affairs); the original label is shown on each question. Scheme tags come from a keyword list and mark a question that mentions the scheme, so a question can carry more than one tag and a few may be missed. Party comes from matching the asker's name to member lists; where no match was found the party is blank. Rajya Sabha questions are not included yet.</p>
-    <p>Built by Piyush Zaware.</p>
+    <p class="made">Built and maintained by <b>Piyush Zaware</b>.</p>
+    <p>Found a mistake or a question that is missing? <a href="https://github.com/pzaware19/parliament-questions/issues" target="_blank" rel="noopener">Tell me on GitHub</a>.</p>
+    <p><b>Source and limits.</b> Questions and answers are from the Lok Sabha Secretariat (sansad.in), 16th Lok Sabha (from July 2015) to the 18th (to April 2026). This is an independent archive, not an official Government of India or Parliament website. The text is extracted automatically from the Secretariat's PDFs, so spelling and scanning errors from the originals remain. Data tables and annexures are replaced by a note (open the linked PDF for them), and answers longer than 1,200 words are cut. Check any figure against the official PDF before you quote it.</p>
+    <p>Ministries are grouped under their current name: questions to Human Resource Development appear under Education, and Urban Development under Housing and Urban Affairs. The original label is shown on each question. Scheme tags come from a keyword list and mark a question that mentions the scheme, so a question can carry more than one tag and a few may be missed. Party comes from matching the asker's name to member lists; where no match was found it is left blank. Rajya Sabha questions are not included yet.</p>
   </div>
 </footer>
 <script src="app.js"></script>

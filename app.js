@@ -110,34 +110,18 @@ const SECTORS = [
   ['Infrastructure, energy and water', '#1f7a7a', ['railways', 'road-transport-and-highways', 'civil-aviation', 'ports-shipping-and-waterways', 'housing-and-urban-affairs', 'jal-shakti', 'power', 'new-and-renewable-energy', 'petroleum-and-natural-gas', 'communications', 'communications-and-information-technology', 'electronics-and-information-technology']],
   ['Security, law, science and governance', '#4a5568', ['home-affairs', 'defence', 'external-affairs', 'law-and-justice', 'personnel-public-grievances-and-pensions', 'environment-forest-and-climate-change', 'science-and-technology', 'earth-sciences', 'atomic-energy', 'space', 'parliamentary-affairs', 'overseas-indian-affairs', 'prime-minister']],
 ];
-function hemicycle() {   // decorative 543-seat chamber: concentric arcs of dots
-  const svg = svgEl('svg', { viewBox: '0 0 400 215', role: 'presentation' }), rows = 11, r0 = 66, r1 = 190, total = 543;
-  const radii = Array.from({ length: rows }, (_, i) => r0 + (r1 - r0) * i / (rows - 1)), sumR = radii.reduce((x, y) => x + y, 0);
-  let left = total; radii.forEach((r, i) => {
-    const n = i === rows - 1 ? left : Math.round(total * r / sumR); left -= n;
-    for (let j = 0; j < n; j++) { const th = Math.PI - j * Math.PI / (n - 1), g = ((i * 31 + j * 17) % 9 === 0);
-      svg.append(svgEl('circle', { cx: (200 + r * Math.cos(th)).toFixed(1), cy: (206 - r * Math.sin(th)).toFixed(1), r: 2.7, class: 'seat' + (g ? ' g' : '') })); }
-  });
-  $('hemi').replaceChildren(svg);
-}
-
 function renderLanding() {
   const M = S.meta, yrs = M.ministries.flatMap(m => [m.first, m.last]);
-  $('stats').replaceChildren(
-    ...[[fmt(M.total), 'questions and answers'], [String(M.ministries.length), 'ministries'], [`${String(Math.min(...yrs)).slice(0, 4)}–${String(Math.max(...yrs)).slice(0, 4)}`, 'Lok Sabha, 16th to 18th'], [String(M.schemes.filter(s => s.count >= 5).length), 'schemes and topics tagged']]
-      .map(([b, t]) => el('div', { class: 'stat' }, el('b', { text: b }), el('span', { text: t }))));
-  const ex = ['PMAY Maharashtra', 'farmer suicides', 'unemployment', 'metro Pune', 'Ayushman Bharat Kerala', 'monsoon flood relief', 'rural roads Bihar', 'women safety'];
-  $('examples').replaceChildren(...ex.map(t => el('button', { type: 'button', onclick: () => { $('q').value = t; S.ref = ''; run(); } }, t)));
-  const pop = [...M.schemes].sort((a, b) => b.count - a.count).filter(s => s.count >= 100).slice(0, 36);
-  $('popular').replaceChildren(...pop.map(s => el('button', { type: 'button', onclick: () => { $('scheme').value = String(s.id); S.ref = ''; run(); } }, s.name, el('small', { text: fmt(s.count) }))));
-  const mx = Math.max(...M.ministries.map(m => m.count)), bySlug = Object.fromEntries(M.ministries.map(m => [m.slug, m]));
-  const used = new Set(SECTORS.flatMap(s => s[2])), rest = M.ministries.filter(m => !used.has(m.slug)).map(m => m.slug);
-  const groups = SECTORS.map(([n, c, sl]) => [n, c, sl.concat(n.startsWith('Security') ? rest : [])]);
-  $('sectors').replaceChildren(...groups.map(([name, accent, slugs]) => {
-    const ms = slugs.map(s => bySlug[s]).filter(Boolean).sort((x, y) => y.count - x.count);
-    const sec = el('section', { class: 'sector' }, el('h3', { text: name }), el('div', { class: 'tiles' }, ms.map(m => el('button', { type: 'button', class: 'tile', onclick: () => { $('ministry').value = m.slug; fillSchemes(); S.ref = ''; run(); window.scrollTo({ top: 0 }); } },
-      el('b', { text: m.name }), el('span', { text: `${fmt(m.count)} questions · ${String(m.first).slice(0, 4)}–${String(m.last).slice(0, 4)}` }), el('i', { style: `--w:${Math.max(3, Math.round(100 * m.count / mx))}%` })))));
-    sec.style.setProperty('--accent', accent); return sec;
+  $('stats').textContent = `${fmt(M.total)} questions to ${M.ministries.length} ministries, from ${MON[+String(Math.min(...yrs)).slice(4, 6) - 1]} ${String(Math.min(...yrs)).slice(0, 4)} to ${MON[+String(Math.max(...yrs)).slice(4, 6) - 1]} ${String(Math.max(...yrs)).slice(0, 4)}, each with the minister's answer. ${M.schemes.filter(s => s.count >= 5).length} schemes and issues are tagged so you can follow them across ministries.`;
+  const ex = ['PMAY Maharashtra', 'farmer suicides', 'unemployment', 'metro Pune', 'Ayushman Bharat Kerala', 'rural roads Bihar'], tr = $('try');
+  tr.replaceChildren('Try: ', ...ex.flatMap((t, i) => [el('button', { type: 'button', onclick: () => { $('q').value = t; S.ref = ''; run(); } }, t), i < ex.length - 1 ? ', ' : '']));
+  const pop = [...M.schemes].sort((a, b) => b.count - a.count).filter(s => s.count >= 100).slice(0, 45);
+  $('popular').replaceChildren(...pop.map(s => el('li', {}, el('button', { type: 'button', onclick: () => { $('scheme').value = String(s.id); S.ref = ''; run(); window.scrollTo({ top: 0 }); } }, el('span', { text: s.name }), el('span', { class: 'n', text: fmt(s.count) })))));
+  const bySlug = Object.fromEntries(M.ministries.map(m => [m.slug, m])), used = new Set(SECTORS.flatMap(s => s[2])), rest = M.ministries.filter(m => !used.has(m.slug)).map(m => m.slug);
+  $('sectors').replaceChildren(...SECTORS.map(([name, , slugs]) => {
+    const ms = slugs.concat(name.startsWith('Security') ? rest : []).map(s => bySlug[s]).filter(Boolean).sort((x, y) => y.count - x.count);
+    return el('section', { class: 'sector' }, el('h3', { text: name }), el('ul', { class: 'toc' }, ms.map(m => el('li', {}, el('button', { type: 'button', onclick: () => { $('ministry').value = m.slug; fillSchemes(); S.ref = ''; run(); window.scrollTo({ top: 0 }); } },
+      el('span', { class: 'name', text: m.name }), el('span', { class: 'dots' }), el('span', { class: 'n', text: fmt(m.count) }))))));
   }));
 }
 
@@ -211,9 +195,9 @@ const refOf = r => `${r.lok}-${r.sess}-${r.type}-${r.qno}`;
 function card(r) {
   const body = el('div', { class: 'detail', hidden: '' }), toks = S.toks;
   const head = el('button', { type: 'button', 'aria-expanded': 'false' },
-    el('div', { class: 'badges' }, el('span', { class: 'badge' + (r.type ? '' : ' starred'), text: r.type ? 'Unstarred' : 'Starred' }), el('span', { class: 'badge ls', text: `Lok Sabha ${r.lok}` }), el('span', { class: 'badge ls', text: `Q.${r.qno}` })),
+    el('div', { class: 'kickerline' }, el('span', { class: r.type ? '' : 'st', text: r.type ? 'Unstarred' : 'Starred' }), ` question ${r.qno} · Lok Sabha ${r.lok}, session ${r.sess} · ${fmtDate(r.date)}`),
     el('h3', {}, hl(r.subject, toks)),
-    el('div', { class: 'sub' }, `${S.ministryName[r.m]} · ${fmtDate(r.date)} · session ${r.sess} · `, hl(r.asker || 'asker not listed', toks), r.party ? ` (${r.party})` : ''),
+    el('div', { class: 'sub' }, `${S.ministryName[r.m]} · asked by `, hl(r.asker || 'asker not listed', toks), r.party ? ` (${r.party})` : ''),
     r.prev ? el('div', { class: 'prev' }, hl(r.prev + (r.prev.length >= 120 ? '…' : ''), toks)) : null,
     r.tags.length ? el('div', { class: 'chips' }, r.tags.map(t => el('span', { class: 'chip scheme', role: 'link', tabindex: '0', title: 'Show all questions on this scheme', onclick: e => { e.stopPropagation(); $('scheme').value = String(t); if (![...$('scheme').options].some(o => o.value === String(t))) $('scheme').append(el('option', { value: String(t), text: S.schemeName[t] })); $('scheme').value = String(t); S.ref = ''; run(); window.scrollTo({ top: 0 }); } }, S.schemeName[t]))) : null);
   const wrap = el('article', { class: 'card' }, head, body);
@@ -271,7 +255,7 @@ async function init() {
   fillMinistries(); fillYears(); fillParties(); applyHash(); fillSchemes(); applyHash(); renderLanding();
   const mq = window.matchMedia('(max-width: 760px)'), fl = $('filters');
   const sync = () => { fl.open = !mq.matches; }; sync(); mq.addEventListener('change', sync);
-  hemicycle(); $('searchform').addEventListener('submit', e => { e.preventDefault(); S.ref = ''; run(); });
+  $('searchform').addEventListener('submit', e => { e.preventDefault(); S.ref = ''; run(); });
   let timer; $('q').addEventListener('input', () => { clearTimeout(timer); S.ref = ''; timer = setTimeout(run, 250); });
   for (const f of FIELDS.filter(f => f !== 'q')) $(f).addEventListener('change', () => { S.ref = ''; if (f === 'ministry') { fillSchemes(); $('scheme').value = ''; } run(); });
   $('reset').addEventListener('click', resetAll); $('csv').addEventListener('click', downloadCSV);
