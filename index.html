@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parliament Questions Repository</title>
+<meta name="description" content="Search every Lok Sabha question and answer by ministry, scheme, party and year.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">The Data Republic</div>
+    <h1>Parliament Questions Repository</h1>
+    <p class="lede">Every Lok Sabha question and the government's answer, searchable by ministry, scheme, party and year.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="Filters">
+    <div class="row">
+      <label class="field grow"><span>Search</span>
+        <input id="q" type="search" placeholder="e.g. PMAY Maharashtra, unemployment, Kisan, metro Pune" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <label class="field"><span>Ministry</span><select id="ministry"></select></label>
+      <label class="field"><span>Scheme or topic</span><select id="scheme"></select></label>
+      <label class="field"><span>Lok Sabha</span><select id="lok"><option value="">All</option><option>16</option><option>17</option><option>18</option></select></label>
+      <label class="field"><span>Year</span><select id="year"></select></label>
+      <label class="field"><span>Type</span><select id="type"><option value="">All</option><option value="0">Starred</option><option value="1">Unstarred</option></select></label>
+      <label class="field"><span>Party of asker</span><select id="party"></select></label>
+    </div>
+    <div class="row meta">
+      <div id="status" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <label class="inline">Sort <select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select></label>
+        <button id="reset" type="button" class="ghost">Reset</button>
+        <button id="copylink" type="button" class="ghost">Copy link</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="summary" class="summary" hidden>
+    <figure><figcaption>Questions by year</figcaption><div id="chart-year"></div></figure>
+    <figure><figcaption>Questions by party of asker</figcaption><div id="chart-party"></div></figure>
+    <figure><figcaption>Most frequent askers</figcaption><ol id="askers"></ol></figure>
+  </section>
+
+  <section id="results" aria-label="Questions"></section>
+  <nav id="pager" class="pager" aria-label="Pages"></nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><strong>About this data.</strong> Questions and answers are from the Lok Sabha Secretariat (sansad.in), 16th Lok Sabha (from July 2015) to the 18th (to April 2026). This is an independent, unofficial repository: text is extracted automatically from the Secretariat's PDFs, so spelling and scanning errors from the originals remain, and data tables and annexures are replaced by a note (open the linked PDF for them). Answers longer than 1,200 words are cut. Always check a figure against the official PDF before quoting it.</p>
+    <p>Ministries are grouped under their current name (for example, questions to Human Resource Development appear under Education, and Urban Development under Housing and Urban Affairs); the original label is shown on each question. Scheme tags come from a keyword list and mark a question that mentions the scheme, so a question can carry more than one tag and a few may be missed. Party comes from matching the asker's name to member lists; where no match was found the party is blank. Rajya Sabha questions are not included yet.</p>
+    <p>Built by Piyush Zaware for The Data Republic.</p>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
