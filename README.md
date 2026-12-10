@@ -9,3 +9,5 @@ Searchable repository of every Lok Sabha question and answer in the project's qu
 - Search covers subject, asker, party, scheme tags, the first 120 characters of the question and up to 40 proper nouns from the full question; it does not search answer text.
 - Rajya Sabha is not included yet; the shard format has a `house` field for adding it.
 - Hash links (`#ministry=...&scheme=...&q=...`) reproduce a filtered view; add `&open=1` to open the first result.
+
+- Friendlier UI (10 Dec 2026): landing page with ministry tiles, popular schemes and example searches; active-filter chips; search-term highlighting; CSV download of the current list; per-question links (`#ministry=...&ref=<lok>-<session>-<type>-<qno>`); collapsible filters on phones.
