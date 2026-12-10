@@ -5,23 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parliament Questions Repository</title>
 <meta name="description" content="Search every Lok Sabha question and answer by ministry, scheme, party and year.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23123c28'/%3E%3Cg fill='%23f6f1e5'%3E%3Ccircle cx='14' cy='44' r='3'/%3E%3Ccircle cx='20' cy='32' r='3'/%3E%3Ccircle cx='32' cy='24' r='3'/%3E%3Ccircle cx='44' cy='32' r='3'/%3E%3Ccircle cx='50' cy='44' r='3'/%3E%3C/g%3E%3Cg fill='%23d4a843'%3E%3Ccircle cx='24' cy='44' r='3'/%3E%3Ccircle cx='32' cy='36' r='3'/%3E%3Ccircle cx='40' cy='44' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#123c28">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="kicker">By Piyush Zaware</div>
-    <h1>Parliament Questions Repository</h1>
-    <p class="lede">Every Lok Sabha question and the government's answer, searchable by ministry, scheme, party and year.</p>
+<a class="skip" href="#results">Skip to results</a>
+<div class="strip"><div class="wrap">Independent archive of Lok Sabha questions and answers. Not an official Government of India or Parliament website.</div></div>
+<header class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="kicker">Lok Sabha question archive &middot; 2015 to 2026</p>
+      <h1>Parliament Questions Repository</h1>
+      <p class="lede">Every question an MP asked in the Lok Sabha, and the government's written answer, searchable by ministry, scheme, party and year.</p>
+      <form id="searchform" class="searchbox" role="search">
+        <label class="sr" for="q">Search questions</label>
+        <input id="q" type="search" placeholder="Search, e.g. PMAY Maharashtra, unemployment, metro Pune" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <p class="byline">By Piyush Zaware</p>
+    </div>
+    <div class="hemi" id="hemi" aria-hidden="true"></div>
   </div>
+  <div class="gold-rule"></div>
 </header>
 
 <main class="wrap">
-  <section class="controls" aria-label="Search and filters">
-    <div class="searchrow">
-      <label class="field grow"><span class="sr">Search</span>
-        <input id="q" type="search" placeholder="Search questions, e.g. PMAY Maharashtra, unemployment, metro Pune" autocomplete="off"></label>
-    </div>
+  <section class="controls" aria-label="Filters">
     <details id="filters" open>
       <summary>Filters <span id="fcount"></span></summary>
       <div class="row">
@@ -47,12 +57,12 @@
 
   <section id="landing">
     <div class="stats" id="stats"></div>
-    <h2>Try a search</h2>
+    <h2 class="sec">Try a search</h2>
     <div class="chips big" id="examples"></div>
-    <h2>Browse by scheme</h2>
+    <h2 class="sec">Browse by scheme</h2>
     <div class="chips big" id="popular"></div>
-    <h2>Browse by ministry</h2>
-    <div class="tiles" id="tiles"></div>
+    <h2 class="sec">Browse by ministry</h2>
+    <div id="sectors"></div>
     <details class="help">
       <summary>How this works</summary>
       <ul>
